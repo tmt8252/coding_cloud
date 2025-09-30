@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Products</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+      }
+
+      #container {
+        width: 100vw;
+        display: grid;
+        grid-template-columns: auto auto auto;
+      }
+
+      .nav {
+        background-color: #333;
+        width: 100%;
+        color: #fff;
+        height: 50px;
+        font-size: 24px;
+        display: flex;
+        align-items: center;
+        position: relative;
+      }
+
+      .nav span {
+        position: absolute;
+        right: 20px;
+        padding: 12px 20px;
+        cursor: pointer;
+      }
+
+      .nav span:hover {
+        background-color: #fff;
+        color: #333;
+      }
+
+      .card {
+        width: 400px;
+        border: 1px solid #ccc;
+        margin: 10px;
+        padding: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .card img {
+        height: 200px;
+        object-fit: cover;
+      }
+
+      .card h2 {
+        font-size: 20px;
+        margin-bottom: 10px;
+      }
+
+      .card p {
+        font-size: 16px;
+        margin-bottom: 10px;
+      }
+
+      .card button {
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        padding: 10px 20px;
+        cursor: pointer;
+      }
+
+      .cart-container {
+        position: absolute;
+        top: 50px;
+        right: 0;
+        background-color: #fff;
+        padding: 20px;
+        border: 1px solid #ccc;
+        display: none;
+      }
+
+      .cart-container.show {
+        display: block;
+      }
+
+      .cart-item {
+        margin-bottom: 10px;
+      }
+
+      .cart-item button {
+        background-color: #007bff;
+        color: #fff;
+        border: none;
+        padding: 5px 10px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="nav">
+      <span onclick="toggleCart()">Cart</span>
+    </div>
+    <div id="container"></div>
+    <div class="cart-container">
+      <h2>Cart</h2>
+      <div class="cart-items"></div>
+    </div>
+
+    <script>
+      let cartItems = JSON.parse(localStorage.getItem("cartItems")) || [];
+
+      async function getData() {
+        const rowData = await fetch(
+          "https://res.cloudinary.com/dpiiduvvx/raw/upload/v1703580765/API/productsAPI"
+        );
+        const { earbud, tshirt, shoes, tshirtWomen } = await rowData.json();
+
+        const dataArr = [...earbud, ...tshirt, ...shoes, ...tshirtWomen];
+
+        const container = document.getElementById("container");
+
+        dataArr.map((product) => {
+          const card = document.createElement("div");
+          card.classList.add("card");
+
+          const img1 = document.createElement("img");
+          img1.src = product.img1;
+          card.appendChild(img1);
+
+          const img2 = document.createElement("img");
+          img2.src = product.img3;
+          card.appendChild(img2);
+
+          const title = document.createElement("p");
+          title.textContent = product.title;
+          card.appendChild(title);
+
+          const price = document.createElement("p");
+          price.textContent = `Price - Rs.${product.price}`;
+          card.appendChild(price);
+
+          const discount = document.createElement("p");
+          discount.textContent = `Discount - ${product.discount}%`;
+          card.appendChild(discount);
+
+          const qty = document.createElement("p");
+          qty.textContent = `Quantity - ${product.qty}`;
+          card.appendChild(qty);
+
+          const category = document.createElement("p");
+          category.textContent = `Category - ${product.category}`;
+          card.appendChild(category);
+
+          const button = document.createElement("button");
+          button.textContent = "Add to Cart";
+          card.appendChild(button);
+
+          button.addEventListener("click", () => {
+            addCartItem(product);
+          });
+
+          container.appendChild(card);
+        });
+      }
+
+      getData();
+
+      function addCartItem(product) {
+        cartItems.push(product);
+        localStorage.setItem("cartItems", JSON.stringify(cartItems));
+        updateCart();
+      }
+
+      function updateCart() {
+        const cartItemsContainer = document.querySelector(".cart-items");
+        cartItemsContainer.innerHTML = "";
+
+        cartItems.forEach((item) => {
+          const cartItem = document.createElement("div");
+          cartItem.classList.add("cart-item");
+
+          const title = document.createElement("p");
+          title.textContent = item.title;
+          cartItem.appendChild(title);
+
+          const price = document.createElement("p");
+          price.textContent = `Price - Rs.${item.price}`;
+          cartItem.appendChild(price);
+
+          const removeButton = document.createElement("button");
+          removeButton.textContent = "Remove";
+          cartItem.appendChild(removeButton);
+
+          removeButton.addEventListener("click", () => {
+            removeCartItem(item);
+          });
+
+          cartItemsContainer.appendChild(cartItem);
+        });
+      }
+
+      function removeCartItem(item) {
+        const index = cartItems.indexOf(item);
+        if (index > -1) {
+          cartItems.splice(index, 1);
+        }
+        localStorage.setItem("cartItems", JSON.stringify(cartItems));
+        updateCart();
+      }
+
+      function toggleCart() {
+        const cartContainer = document.querySelector(".cart-container");
+        cartContainer.classList.toggle("show");
+        updateCart();
+      }
+    </script>
+  </body>
+</html>
